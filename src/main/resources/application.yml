@@ -1,0 +1,62 @@
+spring:
+  application:
+    name: sunat-consulta
+
+  # Configuracion de base de datos (por defecto apunta al contenedor Docker local)
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5436/sunat_consulta}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+
+  # JPA/Hibernate para desarrollo del examen
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  # Timeouts/log por cliente Feign
+  cloud:
+    openfeign:
+      client:
+        config:
+          decolectaSunatClient:
+            loggerLevel: basic
+
+server:
+  port: ${SERVER_PORT:8080}
+
+# Configuracion del proveedor Decolecta (token obligatorio por variable de entorno)
+decolecta:
+  api:
+    base-url: https://api.decolecta.com/v1
+    token: ${DECOLECTA_TOKEN:}
+    connect-timeout-ms: 5000
+    read-timeout-ms: 10000
+    cache-minutes: 10
+
+# Swagger / OpenAPI
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+# Actuator para monitoreo basico
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,env
+  endpoint:
+    health:
+      show-details: always
+
+info:
+  app:
+    name: Sunat-Consulta
+    description: Microservicio de consulta RUC con Decolecta + OpenFeign
+    version: 0.0.1-SNAPSHOT
